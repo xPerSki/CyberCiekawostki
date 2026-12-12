@@ -34,6 +34,16 @@ export default function FlashcardsSection() {
     setFlipped(false);
   }
 
+  function handleCardKeyDown(event) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      move(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      move(1);
+    }
+  }
+
   return (
     <section id="fiszki" className="section" aria-labelledby="fiszki-tytul">
       <div className="container">
@@ -51,6 +61,7 @@ export default function FlashcardsSection() {
               type="button"
               aria-label="Odwróć fiszkę, aby zobaczyć odpowiedź"
               onClick={() => setFlipped((isFlipped) => !isFlipped)}
+              onKeyDown={handleCardKeyDown}
             >
               <span className="flashcard-inner">
                 <span className="flashcard-side front">
