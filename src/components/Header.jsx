@@ -1,4 +1,36 @@
+import { useEffect, useLayoutEffect, useState } from "react";
+
+function getInitialTheme() {
+  try {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark" || savedTheme === "light") return savedTheme;
+  } catch {}
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 export default function Header({ links }) {
+  const [theme, setTheme] = useState(getInitialTheme);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   return (
     <header className="header">
       <nav className="navbar container" aria-label="Główna nawigacja">
@@ -8,13 +40,20 @@ export default function Header({ links }) {
           </svg>
           <span className="logo-name">Cyber<b>Ciekawostki</b></span>
         </a>
-        <ul className="menu" id="mainMenu">
+        <ul className={`menu${menuOpen ? " open" : ""}`} id="mainMenu">
           {links.map((link) => (
-            <li key={link.href}><a href={link.href}>{link.label}</a></li>
+            <li key={link.href}><a href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a></li>
           ))}
         </ul>
         <div className="actions">
-          <button className="icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Włącz tryb ciemny">
+          <button
+            className="icon-btn"
+            id="themeToggle"
+            type="button"
+            aria-pressed={theme === "dark"}
+            aria-label={theme === "dark" ? "Włącz tryb jasny" : "Włącz tryb ciemny"}
+            onClick={() => setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark")}
+          >
             <svg className="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="currentColor" />
             </svg>
@@ -25,7 +64,15 @@ export default function Header({ links }) {
               </g>
             </svg>
           </button>
-          <button className="hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Otwórz menu">
+          <button
+            className="hamburger"
+            id="hamburger"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mainMenu"
+            aria-label={menuOpen ? "Zamknij menu" : "Otwórz menu"}
+            onClick={() => setMenuOpen((isOpen) => !isOpen)}
+          >
             <span className="line" aria-hidden="true"></span>
             <span className="line" aria-hidden="true"></span>
             <span className="line" aria-hidden="true"></span>

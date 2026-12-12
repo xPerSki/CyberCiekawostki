@@ -1,6 +1,4 @@
-"use strict";
-
-const FLASHCARDS = [
+export const FLASHCARDS = [
   {
     category: "Hasła",
     question: "Które hasło jest mocniejsze: „Kasia123!” czy „kot-rower-zupa-lampa-dom”?",
@@ -63,7 +61,7 @@ const FLASHCARDS = [
   }
 ];
 
-const QUIZ = [
+export const QUIZ = [
   {
     question: "Czym jest phishing?",
     answers: [
@@ -126,12 +124,7 @@ const QUIZ = [
   },
   {
     question: "Jak szyfr Cezara z przesunięciem o 3 zaszyfruje literę A?",
-    answers: [
-      "B",
-      "C",
-      "D",
-      "Z"
-    ],
+    answers: ["B", "C", "D", "Z"],
     correct: 2
   },
   {

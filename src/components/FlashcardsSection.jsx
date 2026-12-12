@@ -1,4 +1,39 @@
+import { useState } from "react";
+import { FLASHCARDS } from "../interactiveData.js";
+
+const CATEGORY_COLORS = {
+  "Hasła": "var(--pastel-lavender)",
+  "Bezpieczeństwo": "var(--pastel-blue)",
+  "Kryptografia": "var(--pastel-mint)",
+  "Historia": "var(--pastel-amber)"
+};
+
+function shuffledOrder() {
+  const order = FLASHCARDS.map((_, index) => index);
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [order[index], order[randomIndex]] = [order[randomIndex], order[index]];
+  }
+  return order;
+}
+
 export default function FlashcardsSection() {
+  const [order, setOrder] = useState(shuffledOrder);
+  const [position, setPosition] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const current = FLASHCARDS[order[position]];
+
+  function move(step) {
+    setPosition((currentPosition) => (currentPosition + step + order.length) % order.length);
+    setFlipped(false);
+  }
+
+  function shuffle() {
+    setOrder(shuffledOrder());
+    setPosition(0);
+    setFlipped(false);
+  }
+
   return (
     <section id="fiszki" className="section" aria-labelledby="fiszki-tytul">
       <div className="container">
@@ -10,27 +45,33 @@ export default function FlashcardsSection() {
         <noscript><p className="info-box">Fiszki wymagają skryptów JavaScript.</p></noscript>
         <div className="flashcard-box reveal">
           <div className="flashcard-stage">
-            <button className="flashcard" id="flashcard" type="button" aria-label="Odwróć fiszkę, aby zobaczyć odpowiedź">
+            <button
+              className={`flashcard${flipped ? " flipped" : ""}`}
+              id="flashcard"
+              type="button"
+              aria-label="Odwróć fiszkę, aby zobaczyć odpowiedź"
+              onClick={() => setFlipped((isFlipped) => !isFlipped)}
+            >
               <span className="flashcard-inner">
                 <span className="flashcard-side front">
-                  <span className="flashcard-category" id="flashcardCategory">—</span>
-                  <span className="flashcard-question" id="flashcardQuestion">—</span>
+                  <span className="flashcard-category" id="flashcardCategory" style={{ background: CATEGORY_COLORS[current.category] || "var(--pastel-pink)" }}>{current.category}</span>
+                  <span className="flashcard-question" id="flashcardQuestion">{current.question}</span>
                   <span className="flashcard-hint" aria-hidden="true">Kliknij, aby odwrócić ↻</span>
                 </span>
                 <span className="flashcard-side back">
                   <span className="flashcard-category">Odpowiedź</span>
-                  <span className="flashcard-answer" id="flashcardAnswer">—</span>
+                  <span className="flashcard-answer" id="flashcardAnswer">{current.answer}</span>
                 </span>
               </span>
             </button>
           </div>
           <div className="flashcard-panel">
-            <p className="flashcard-counter" id="flashcardCounter" aria-live="polite">Fiszka 1 z 12</p>
+            <p className="flashcard-counter" id="flashcardCounter" aria-live="polite">Fiszka {position + 1} z {order.length}</p>
             <div className="flashcard-buttons">
-              <button className="btn btn-small" id="flashcardPrev" type="button">← Poprzednia</button>
-              <button className="btn btn-small" id="flashcardFlip" type="button">↻ Odwróć</button>
-              <button className="btn btn-small" id="flashcardShuffle" type="button">Tasuj</button>
-              <button className="btn btn-small" id="flashcardNext" type="button">Następna →</button>
+              <button className="btn btn-small" id="flashcardPrev" type="button" onClick={() => move(-1)}>← Poprzednia</button>
+              <button className="btn btn-small" id="flashcardFlip" type="button" onClick={() => setFlipped((isFlipped) => !isFlipped)}>↻ Odwróć</button>
+              <button className="btn btn-small" id="flashcardShuffle" type="button" onClick={shuffle}>Tasuj</button>
+              <button className="btn btn-small" id="flashcardNext" type="button" onClick={() => move(1)}>Następna →</button>
             </div>
           </div>
         </div>
